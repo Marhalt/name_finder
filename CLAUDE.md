@@ -14,6 +14,8 @@
    - A `[... middle of story omitted ...]` marker separates the two parts, and the prompt says the byline may be at either end.
    - Files of 900 words or fewer are sent whole.
 
+3. **Step 3, `build_index.py`:** merge the hand-corrected `authors_*.csv` files (kept in `<root>/meta/`) into `<root>/story_index.csv`, checking each CSV against its directory on disk. The CSVs are the source of truth, and the index is regenerated and never edited by hand. `meta/aliases.csv` merges names by hand. Design notes are in `story-manifest-plan.md`.
+
 Judge changes to `name_find.py` by whether they give step 2 a reliable old-file path for every clean file.
 
 ## Decisions so far
