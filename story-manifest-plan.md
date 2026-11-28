@@ -24,7 +24,7 @@ The per-directory CSVs are the **source of truth**. The index is fully generated
 | Script | Runs | Does |
 |---|---|---|
 | **build_index.py** | Every so often | Merges all `meta/authors_*.csv` into `<root>/story_index.csv`, checking them against the disk |
-| **find_author.py** | Often | Reads `story_index.csv`, finds an author (fuzzy), copies their stories to an output folder |
+| **get_stories.py** | Often | Reads `story_index.csv`, finds an author (fuzzy), copies their stories to an output folder |
 
 `story_index.csv` is the interface between them. Shared code (path cleanup, author keys) lives in one place so both scripts agree: `clean_path_input` and `normalize` from `name_find.py`, and `author_key` from `build_index.py`.
 
@@ -103,7 +103,7 @@ misc,old_story.txt,unknown,UNKNOWN,1530
 
 ---
 
-## Script 2: find_author.py
+## Script 2: get_stories.py
 
 ### Input
 
@@ -117,7 +117,8 @@ misc,old_story.txt,unknown,UNKNOWN,1530
 2. Turn the query into a key with `author_key`.
 3. Find candidate authors:
    - Exact matches on `author_key`.
-   - Close matches using a similarity library (`rapidfuzz` is the usual choice; Python's built-in `difflib` works too). Choose a similarity threshold and tune it.
+   - Also matched against each raw spelling, so a name that was renamed by an alias is still found.
+   - Substring matches (`smith` finds `jamessmith`, query of 3+ characters) and close matches with `difflib` (`FUZZY_CUTOFF` = 0.75, to be tuned).
 4. Show the candidates with story counts, best match first, together with their raw `author` spellings, e.g.:
    ```
    1. Agent X, Agent_X     (212 stories)
@@ -130,17 +131,14 @@ misc,old_story.txt,unknown,UNKNOWN,1530
 ### Copying
 
 - **Copy, never move.** The cleaned collection must not be modified.
-- If the output folder already exists, ask: add to it, overwrite, or cancel.
-- **Name collisions:** two directories may contain the same filename. Either:
-  - prefix the copy with its directory (`misc__all_these_roads.txt`), or
-  - recreate the subfolder structure inside the output folder (`<out>/misc/all_these_roads.txt`).
-
-  Pick one.
+- Output folder: asked for, default `~/author_stories/<author>`. Refused if it is inside the corpus.
+- If the output folder already has files, ask: **add** (keep existing files), **replace** files with the same name, or cancel. Nothing is ever deleted.
+- **One flat folder:** copies are named `<directory>_<filename>`, with subfolders joined by `_` too (`misc/all_these_roads.txt` → `misc_all_these_roads.txt`, `misc/fantasia/ch1.txt` → `misc_fantasia_ch1.txt`). Theme names contain underscores, so two stories could map to the same name. The second one then gets `_2`. The copies are temporary working files.
 - Skip and report rows whose source file is missing (possible if files changed since the last build).
 
 ### List file
 
-Write a small text or CSV file into the output folder recording:
+Append to `_list.txt` in the output folder, so repeated searches into one folder add up:
 - the query typed
 - the author variants chosen
 - the date
@@ -163,5 +161,5 @@ Write a small text or CSV file into the output folder recording:
 
 1. ~~Shared helpers~~ (`clean_path_input` and `normalize` already exist in `name_find.py`).
 2. build_index.py. Run it on the real root and read the report. Open `story_index.csv` in a spreadsheet and look through it. Review `alias_suggestions.csv`.
-3. find_author.py, list and choose only (no copying). Test the fuzzy matching on a few known authors.
+3. get_stories.py, list and choose only (no copying). Test the fuzzy matching on a few known authors.
 4. Add the copying and the list file.

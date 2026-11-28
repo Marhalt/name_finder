@@ -14,7 +14,8 @@
    - A `[... middle of story omitted ...]` marker separates the two parts, and the prompt says the byline may be at either end.
    - Files of 900 words or fewer are sent whole.
 
-3. **Step 3, `build_index.py`:** merge the hand-corrected `authors_*.csv` files (kept in `<root>/meta/`) into `<root>/story_index.csv`, checking each CSV against its directory on disk. The CSVs are the source of truth, and the index is regenerated and never edited by hand. `meta/aliases.csv` merges names by hand. Design notes are in `story-manifest-plan.md`.
+3. **Step 3, `build_index.py`:** merge the hand-corrected `authors_*.csv` files (kept in `<root>/meta/`) into `<root>/story_index.csv`, checking each CSV against its directory on disk. The CSVs are the source of truth, and the index is regenerated and never edited by hand. `meta/aliases.csv` merges names by hand. Design notes are in `story-manifest-plan.md`. `add_rows.py` adds rows for a whole single-author folder to a CSV.
+4. **Step 4, `get_stories.py`:** look up an author in `story_index.csv` (exact, substring and fuzzy matches, the user picks which names) and copy their stories, never move them, into one flat folder as `<directory>_<filename>`, with a `_list.txt` log.
 
 Judge changes to `name_find.py` by whether they give step 2 a reliable old-file path for every clean file.
 
